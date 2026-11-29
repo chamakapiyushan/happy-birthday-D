@@ -1,0 +1,493 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14070d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Happy Birthday Dulashi ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Ambient velvet rose & champagne background blobs + confetti canvas -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+    <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+  </div>
+
+  <!-- Persistent top controls (6-step progress dots + music toggle pill) -->
+  <header class="top-bar">
+    <div class="step-indicator" aria-label="Progress">
+      <span class="dot is-active" data-step-dot="1"></span>
+      <span class="dot" data-step-dot="2"></span>
+      <span class="dot" data-step-dot="3"></span>
+      <span class="dot" data-step-dot="4"></span>
+      <span class="dot" data-step-dot="5"></span>
+      <span class="dot" data-step-dot="6"></span>
+    </div>
+
+    <button
+      id="audio-toggle-btn"
+      class="audio-pill is-hidden"
+      type="button"
+      aria-label="Toggle background music"
+      aria-pressed="false"
+    >
+      <span class="audio-bars" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+      <span class="audio-label">Music Off</span>
+    </button>
+  </header>
+
+  <!--
+    BACKGROUND AUDIO:
+    Wired to `birthday-song.mp3` in this folder without displaying native controls or media bars.
+  -->
+  <audio id="bg-music" src="./birthday-song.mp3" loop preload="auto"></audio>
+
+  <main class="stage">
+    <!-- Dark overlay for Step 2 (top-level so it always covers the full viewport) -->
+    <div id="lights-overlay" class="lights-overlay is-hidden" aria-hidden="true">
+      <div class="lights-prompt">
+        <div class="bulb-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="56" height="56">
+            <path
+              d="M32 10c-9.9 0-18 8.1-18 18 0 6.5 3.5 12.2 8.7 15.4 1.6 1 2.7 2.7 3 4.6h12.6c.3-1.9 1.4-3.6 3-4.6C46.5 40.2 50 34.5 50 28c0-9.9-8.1-18-18-18Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+            <path d="M26 52h12M28 57h8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <p class="dark-subtitle">It’s a little dark in here...</p>
+        <button id="lights-btn" class="btn btn-glow" type="button">
+          Turn on the lights
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         STEP 1: CLOSED ENVELOPE THAT OPENS ON CLICK
+         ========================================================= -->
+    <section id="step-1" class="screen is-active" data-step="1" aria-label="Envelope Invitation">
+      <div class="screen-inner center-stack">
+        <p class="eyebrow">December 12 • Special Delivery</p>
+        <h1 class="display-title">Something waiting just for Dulashi</h1>
+
+        <button
+          id="envelope-trigger"
+          class="envelope-wrapper"
+          type="button"
+          aria-label="Open the birthday envelope for Dulashi"
+        >
+          <span class="envelope-shadow"></span>
+          <span class="envelope">
+            <span class="envelope-back"></span>
+            <span class="envelope-card">
+              <span class="card-doodle">✿</span>
+              <span class="card-headline">For Dulashi</span>
+              <span class="card-sub">Open inside...</span>
+            </span>
+            <span class="envelope-front-left"></span>
+            <span class="envelope-front-right"></span>
+            <span class="envelope-front-bottom"></span>
+            <span class="envelope-flap"></span>
+            <span class="wax-seal" aria-hidden="true">
+              <svg viewBox="0 0 40 40" class="seal-svg">
+                <path
+                  d="M20 33.5 C12 27.5 6.5 22 6.5 15.2 C6.5 11.1 9.7 8 13.7 8 C16.3 8 18.7 9.4 20 11.6 C21.3 9.4 23.7 8 26.3 8 C30.3 8 33.5 11.1 33.5 15.2 C33.5 22 28 27.5 20 33.5 Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </span>
+          </span>
+        </button>
+
+        <p class="hint-text">Tap the envelope to open</p>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STEP 2: DARK OVERLAY + "TURN ON THE LIGHTS" -> BANNER REVEAL
+         ========================================================= -->
+    <section id="step-2" class="screen" data-step="2" aria-label="Turn on the lights">
+      <div class="screen-inner center-stack banner-reveal">
+        <div class="bunting" aria-hidden="true">
+          <svg viewBox="0 0 560 90" class="bunting-svg" preserveAspectRatio="xMidYMid meet">
+            <path d="M10 14 Q280 56 550 14" fill="none" stroke="#c89e8c" stroke-width="2.5" />
+            <polygon points="35,19 75,24 52,64" fill="#d98a9a" />
+            <polygon points="95,27 135,31 112,70" fill="#ead0a8" />
+            <polygon points="155,33 195,36 173,75" fill="#b76e79" />
+            <polygon points="215,37 255,38 235,78" fill="#e8c5c8" />
+            <polygon points="275,38 315,37 295,78" fill="#d98a9a" />
+            <polygon points="335,36 375,33 357,75" fill="#ead0a8" />
+            <polygon points="395,31 435,27 418,70" fill="#b76e79" />
+            <polygon points="455,24 495,19 478,64" fill="#e8c5c8" />
+            <polygon points="510,17 544,13 530,52" fill="#d98a9a" />
+          </svg>
+        </div>
+
+        <div class="banner-card glass-card">
+          <p class="eyebrow">December 12th • It’s Your Special Day</p>
+          <h2 class="hero-script">Happy Birthday, Dulashi!</h2>
+          <p class="lead-copy">
+            May today wrap you in gentle moments, warm laughter, and all the love and joy you deserve.
+          </p>
+          <button class="btn btn-primary next-step-btn" type="button" data-next="3">
+            Bring out the cake ✨
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STEP 3: INTERACTIVE CAKE CUTTING (DRAG / SWIPE ACROSS)
+         ========================================================= -->
+    <section id="step-3" class="screen" data-step="3" aria-label="Cut the birthday cake">
+      <div class="screen-inner center-stack">
+        <p class="eyebrow">Sweet Moment</p>
+        <h2 class="section-title">Cut the Birthday Cake</h2>
+        <p id="cake-instruction" class="lead-copy">
+          Drag or swipe across the cake to make a slice!
+        </p>
+
+        <div id="cake-stage" class="cake-stage">
+          <div class="slice-guide" aria-hidden="true">
+            <span class="guide-line"></span>
+            <span class="guide-badge">Swipe across ✂️</span>
+          </div>
+
+          <svg
+            id="cake-svg"
+            viewBox="0 0 340 280"
+            class="cake-svg"
+            role="img"
+            aria-label="Rose and champagne tiered birthday cake"
+          >
+            <ellipse cx="170" cy="242" rx="135" ry="20" fill="#ead8d3" stroke="#d5b895" stroke-width="2" />
+            <ellipse cx="170" cy="238" rx="115" ry="13" fill="#fff8f4" />
+
+            <g class="cake-half cake-half-left">
+              <path d="M68 165 H170 V233 C112 233 68 220 68 205 Z" fill="#e6b0bc" />
+              <path d="M68 165 H170 V182 C145 190 130 175 110 184 C92 192 78 180 68 175 Z" fill="#fff4f2" />
+              <path d="M98 108 H170 V165 H98 Z" fill="#f2d6be" />
+              <path d="M98 108 H170 V124 C150 132 138 118 120 126 C108 132 102 120 98 118 Z" fill="#fffaf6" />
+              <circle cx="115" cy="144" r="3" fill="#b76e79" />
+              <circle cx="142" cy="151" r="3" fill="#d5a86a" />
+              <circle cx="96" cy="204" r="3.5" fill="#8b4256" />
+              <circle cx="136" cy="212" r="3" fill="#d5a86a" />
+              <rect x="128" y="72" width="10" height="36" rx="4" fill="#ecd2b0" />
+              <path d="M133 54 C138 61 138 68 133 70 C128 68 128 61 133 54 Z" fill="#f7b963" class="flame" />
+            </g>
+
+            <g class="cake-half cake-half-right">
+              <path d="M170 165 H272 V205 C272 220 228 233 170 233 Z" fill="#dc9fad" />
+              <path d="M170 165 H272 V175 C258 184 245 174 226 184 C205 194 188 178 170 182 Z" fill="#fff4f2" />
+              <path d="M170 108 H242 V165 H170 Z" fill="#ecc9ac" />
+              <path d="M170 108 H242 V118 C230 126 218 116 202 126 C188 134 180 120 170 124 Z" fill="#fffaf6" />
+              <polygon points="170,108 170,233 182,228 182,112" fill="#f9e6e9" class="slice-interior" opacity="0" />
+              <circle cx="198" cy="146" r="3" fill="#8b4256" />
+              <circle cx="223" cy="142" r="3" fill="#b76e79" />
+              <circle cx="204" cy="209" r="3" fill="#d5a86a" />
+              <circle cx="242" cy="198" r="3.5" fill="#8b4256" />
+              <rect x="165" y="66" width="10" height="42" rx="4" fill="#d68b9b" />
+              <path d="M170 48 C175 55 175 62 170 64 C165 62 165 55 170 48 Z" fill="#f7b963" class="flame" />
+              <rect x="202" y="72" width="10" height="36" rx="4" fill="#ecd2b0" />
+              <path d="M207 54 C212 61 212 68 207 70 C202 68 202 61 207 54 Z" fill="#f7b963" class="flame" />
+            </g>
+          </svg>
+
+          <canvas id="slice-canvas" class="slice-canvas" width="340" height="280"></canvas>
+        </div>
+
+        <div class="cake-actions">
+          <button id="cake-fallback-btn" class="btn btn-soft" type="button">
+            Or tap here to slice 🍰
+          </button>
+          <button id="cake-next-btn" class="btn btn-primary is-hidden next-step-btn" type="button" data-next="4">
+            Read your birthday letter 💌
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STEP 4: PERSONAL LETTER CARD
+         ========================================================= -->
+    <section id="step-4" class="screen" data-step="4" aria-label="Personal Letter">
+      <div class="screen-inner center-stack">
+        <article class="letter-paper">
+          <div class="letter-stamp" aria-hidden="true">♥</div>
+          <p class="eyebrow">December 12th • A Note From Me</p>
+          <h2 class="letter-greeting">Dearest Dulashi,</h2>
+
+          <div class="letter-body">
+            <p>
+              Happy Birthday! On this December 12th, I wanted to make a quiet little corner just for you—filled with warmth, soft light, and reminders of how truly special you are to me.
+            </p>
+            <p>
+              Thank you for every unforgettable conversation, every gentle smile, and the grace you carry effortlessly wherever you go. I hope this new chapter brings peaceful mornings, bold adventures, and every quiet joy your heart hopes for.
+            </p>
+            <p class="letter-signoff">
+              With all my heart,<br />
+              <span>Always cheering for you ♥</span>
+            </p>
+          </div>
+
+          <button class="btn btn-primary next-step-btn" type="button" data-next="5">
+            See your birthday surprise ✨
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STEP 5: PHOTO & SOUNDTRACK (COMBINED INTO ONE STEP)
+         Features Dulashi's photo paired with the hidden soundtrack & dramatic surprise movement
+         ========================================================= -->
+    <section id="step-5" class="screen" data-step="5" aria-label="Dulashi Photo & Birthday Soundtrack">
+      <div class="screen-inner center-stack standalone-step-wrapper">
+        <div class="glass-card combined-spotlight-card">
+          <p class="eyebrow">Our Birthday Star • December 12</p>
+          <h2 class="hero-script">Dearest Dulashi</h2>
+
+          <!-- Surprise Trigger (Before Unwrapping) -->
+          <div id="surprise-box-stage" class="surprise-box-stage">
+            <button
+              id="gift-trigger-btn"
+              class="gift-box-btn"
+              type="button"
+              aria-label="Unwrap your birthday surprise and start the soundtrack"
+            >
+              <span class="gift-glow" aria-hidden="true"></span>
+              <span class="gift-box" aria-hidden="true">
+                <span class="gift-lid">
+                  <span class="gift-bow">
+                    <span class="bow-loop bow-left"></span>
+                    <span class="bow-loop bow-right"></span>
+                    <span class="bow-knot"></span>
+                  </span>
+                </span>
+                <span class="gift-base">
+                  <span class="gift-ribbon-v"></span>
+                  <span class="gift-ribbon-h"></span>
+                </span>
+              </span>
+              <span class="gift-cta">Tap to Unwrap Your Soundtrack &amp; Photo 🎁✨</span>
+            </button>
+          </div>
+
+          <!-- Dramatic Surprise Movement Stage: Photo Revealed with Soundtrack & Hearts -->
+          <div id="photo-soundtrack-stage" class="photo-soundtrack-stage is-collapsed">
+            <figure class="spotlight-portrait combined-portrait">
+              <div class="portrait-aura" aria-hidden="true"></div>
+              <canvas id="portrait-particles" class="portrait-particles" aria-hidden="true"></canvas>
+
+              <div class="floating-heart-bursts is-active" aria-hidden="true">
+                <span>♥</span><span>✦</span><span>♥</span><span>✦</span><span>♥</span><span>✦</span>
+              </div>
+
+              <div class="spotlight-frame">
+                <img src="./images/dulashi.jpg" alt="Dulashi smiling warmly in the sunlight" />
+                <span class="photo-corner corner-tl" aria-hidden="true">✦</span>
+                <span class="photo-corner corner-br" aria-hidden="true">♥</span>
+              </div>
+
+              <figcaption class="spotlight-caption">
+                Golden Light &amp; Dulashi’s Timeless Smile ✨
+              </figcaption>
+              <div class="playing-melody-badge">
+                <span class="music-mini-note" aria-hidden="true">🎵</span>
+                <span>Playing softly for you ♪</span>
+              </div>
+            </figure>
+
+            <button class="btn btn-primary next-step-btn" type="button" data-next="6">
+              Send a note on WhatsApp 💌
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STEP 6: WHATSAPP REPLY SECTION (DEDICATED STEP RIGHT AFTER)
+         Exact text copy as requested
+         ========================================================= -->
+    <section id="step-6" class="screen" data-step="6" aria-label="Reply to Birthday Surprise">
+      <div class="screen-inner center-stack standalone-step-wrapper">
+        <div class="glass-card reply-standalone-card">
+          <p class="eyebrow">December 12 • Keep in Touch</p>
+
+          <form id="reply-form" class="reply-box">
+            <h2 class="reply-label">
+              Send a quick note back to me on WhatsApp 💌
+            </h2>
+
+            <div class="return-notice" role="note">
+              <span class="return-icon" aria-hidden="true">✨</span>
+              <strong>Please come back to the website after sending your reply on WhatsApp!</strong>
+            </div>
+
+            <div class="reply-chips" aria-label="Quick message ideas">
+              <button type="button" class="reply-chip" data-chip="Made my day ♥">
+                Made my day ♥
+              </button>
+              <button type="button" class="reply-chip" data-chip="Loved the surprise ✨">
+                Loved the surprise ✨
+              </button>
+              <button type="button" class="reply-chip" data-chip="So special 🥰">
+                So special 🥰
+              </button>
+            </div>
+
+            <label for="reply-input" class="sr-only">Your message to Dulashi</label>
+            <textarea
+              id="reply-input"
+              class="reply-input"
+              rows="3"
+              maxlength="300"
+              placeholder="Write whatever is on your heart, Dulashi..."
+              required
+            ></textarea>
+
+            <button id="reply-submit-btn" class="btn btn-primary reply-submit" type="submit">
+              Send Reply on WhatsApp 💬
+            </button>
+          </form>
+
+          <button id="replay-btn" class="link-btn" type="button">
+            ↻ Replay from the envelope
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       SURPRISE #1: PRE-WHATSAPP CREATIVE PAPER-PLANE TRANSITION (NO LOADING BAR)
+       ========================================================= -->
+  <div id="sending-overlay" class="sending-overlay is-hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sending-title">
+    <div class="sending-card">
+      <div class="sending-aura" aria-hidden="true"></div>
+
+      <!-- Stage 1: Glowing typed note lifts (0-0.7s) -->
+      <div class="ms-stage ms-lift" aria-hidden="true">
+        <div class="ms-note-card">
+          <span class="ms-note-line"></span>
+          <span class="ms-note-line ms-note-line--mid"></span>
+          <span class="ms-note-line ms-note-line--short"></span>
+          <div class="ms-seal">&#x2665;</div>
+        </div>
+      </div>
+
+      <!-- Stage 2: Note folds into heart-ribbon (0.7-1.4s) -->
+      <div class="ms-stage ms-fold" aria-hidden="true">
+        <div class="ms-heart-ribbon">
+          <svg viewBox="0 0 60 54" width="58" height="52" class="ms-heart-svg">
+            <defs>
+              <linearGradient id="hGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f6a0b8"/>
+                <stop offset="100%" stop-color="#dfb881"/>
+              </linearGradient>
+              <filter id="hGlow">
+                <feGaussianBlur stdDeviation="2.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <path d="M30 46 C30 46 6 30 6 18 C6 10 12 6 18 8 C22 9.5 27 14 30 18 C33 14 38 9.5 42 8 C48 6 54 10 54 18 C54 30 30 46 30 46Z" fill="url(#hGrad)" filter="url(#hGlow)" opacity="0.95"/>
+            <path d="M24 46 C20 50 14 54 18 54 C22 54 28 50 30 46Z" fill="#dfb881" opacity="0.8"/>
+            <path d="M36 46 C40 50 46 54 42 54 C38 54 32 50 30 46Z" fill="#dfb881" opacity="0.8"/>
+          </svg>
+          <div class="ms-heart-sparkles">
+            <span>&#x2728;</span><span>&#x2726;</span><span>&#x2728;</span><span>&#x2b51;</span><span>&#x2726;</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage 3: Swirls on curved arc with trailing sparkles (1.4-2.4s) -->
+      <div class="ms-stage ms-swirl" aria-hidden="true">
+        <div class="ms-arc-wrapper">
+          <div class="ms-swirl-token">&#x1F48C;</div>
+          <div class="ms-arc-trail">
+            <span>&#x2728;</span><span>&#x2726;</span><span>&#x2b51;</span><span>&#x2726;</span><span>&#x2728;</span><span>&#x2b51;</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage 4: Launch dove (2.4s+) -->
+      <div class="ms-stage ms-launch" aria-hidden="true">
+        <div class="ms-launch-icon">&#x1F54A;&#xFE0F;</div>
+      </div>
+
+      <h3 id="sending-title" class="sending-title">
+        Carrying your words across the spark ✨ Opening WhatsApp...
+      </h3>
+      <p class="sending-sub">
+        Wrapped with warmth &amp; on its way to our chat 💌
+      </p>
+
+      <a
+        id="glide-whatsapp-btn"
+        class="glide-whatsapp-btn"
+        href="https://wa.me/94771197089"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Fly to WhatsApp Now 💬
+      </a>
+    </div>
+  </div>
+
+
+  <!-- =========================================================
+       SURPRISE #2: POST-WHATSAPP RETURN MULTI-LAYERED GRATITUDE SEQUENCE
+       ========================================================= -->
+  <div id="thankyou-overlay" class="thankyou-overlay is-hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="thankyou-title">
+    <canvas id="hearts-canvas" class="hearts-canvas"></canvas>
+    <div class="thankyou-orb-layer" aria-hidden="true"><div class="orb"></div><div class="orb"></div><div class="orb"></div><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+    <div class="thankyou-light-burst" aria-hidden="true"></div>
+
+    <div class="thankyou-card tilt-float-card">
+      <div class="thankyou-emblem" aria-hidden="true">♥</div>
+      <p class="eyebrow">Welcome Back • With All My Gratitude</p>
+      <h2 id="thankyou-title" class="hero-script">Thank You, Dulashi!</h2>
+      <h3 class="thankyou-sub-headline">Thank you for being in my life ✨</h3>
+      <p class="thankyou-copy">
+        Your sweet words truly mean the world to me. Knowing this brought a smile to your face is the best gift of all.
+      </p>
+
+      <blockquote id="thankyou-quote" class="thankyou-quote"></blockquote>
+
+      <div class="thankyou-actions">
+        <a
+          id="whatsapp-fallback-link"
+          class="btn btn-primary"
+          href="https://wa.me/94771197089"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open WhatsApp Chat 💬
+        </a>
+        <button id="thankyou-close-btn" class="btn btn-soft" type="button">
+          Back to Celebration ✨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
